@@ -1,0 +1,25 @@
+# Render Blueprint: one free Node web service that serves the game AND the account API.
+# The database is NOT created here on purpose: Render's free Postgres is deleted ~44 days after creation,
+# which would wipe every player account. Use a permanent Postgres (Neon free plan, or a paid Render Postgres)
+# and paste its connection string into DATABASE_URL. See docs/GUIDE-FA.md.
+services:
+  - type: web
+    name: mehman-game
+    runtime: node
+    plan: free
+    region: frankfurt
+    buildCommand: cd server && npm install --omit=dev
+    startCommand: node server/src/index.js
+    healthCheckPath: /healthz
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GOOGLE_CLIENT_IDS
+        sync: false
